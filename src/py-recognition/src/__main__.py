@@ -81,6 +81,7 @@ def __whiper_help(s:str) -> str:
 @click.option("--whisper_device", default=__available_cuda(), help=__whiper_help("(whisper)使用する演算装置"), type=click.Choice(["cpu","cuda"]))
 @click.option("--whisper_device_index", default=0, help=__whiper_help("(whisper)使用するデバイスindex"), type=int)
 @click.option("--whisper_language", default="", help=__whiper_help("(whisper)音声解析対象の言語"), type=click.Choice(val.LANGUAGE_CODES))
+@click.option("--cohere_size", default="450M", help=__whiper_help("(cohere)モデルサイズの設定"), type=click.Choice(["2B", "450M"]))
 @click.option("--google_language", default="ja-JP", help="(google)音声解析対象の言語", type=str)
 @click.option("--google_timeout", default=5.0, help="(google)最大認識待ち時間", type=float)
 @click.option("--google_convert_sampling_rate", default=False, help="(google)マイク入力を16kに変換します", is_flag=True, type=bool)
@@ -170,6 +171,7 @@ def main(
     whisper_device:str,
     whisper_device_index:int,
     whisper_language:str,
+    cohere_size:str,
     google_language:str,
     google_timeout:float,
     google_convert_sampling_rate:bool,
@@ -459,6 +461,10 @@ def main(
                 val.METHOD_VALUE_MOONSHINE: lambda: recognition.RecognitionModelMoonShine(),
                 val.METHOD_VALUE_REAZON_SPEECH: lambda:recognition.RecognitionModelReazonSpeechK2(),
                 val.METHOD_VALUE_KODAMA_STREAMING: lambda:recognition.RecognitionModelKodamaStreaming(),
+                val.METHOD_VALUE_COHERE: lambda:recognition.RecognitionModelCohere(
+                    language="ja",
+                    device="cuda:0",
+                    size=cohere_size)
             }[method]()
             ilm_logger.debug(f"#認識モデルは{type(recognition_model)}を使用", reset_console=True)
 

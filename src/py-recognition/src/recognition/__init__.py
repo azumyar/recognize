@@ -42,9 +42,11 @@ if src.val.SUPPORT_LIB_WHISPER_FASTER:
 
 if src.val.SUPPORT_CUDA_TORCH:
     from .torch import RecognizeAndTranslateModelKotobaWhisper, \
-        TranslateModelTranslateGemma
+        TranslateModelTranslateGemma, \
+        RecognitionModelCohere
     __all__.append(RecognizeAndTranslateModelKotobaWhisper.__name__)
     __all__.append(TranslateModelTranslateGemma.__name__)
+    __all__.append(RecognitionModelCohere.__name__)
 
 if src.val.SUPPORT_MOONSHINE_VOICE:
     from .moonshine import RecognitionModelMoonShine

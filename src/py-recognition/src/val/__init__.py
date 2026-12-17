@@ -93,6 +93,8 @@ def __choice_method() -> list[str]:
     r.append(METHOD_VALUE_REAZON_SPEECH)
     if ENABLE_METHOD_KODAMA_STREAMING:
         r.append(METHOD_VALUE_KODAMA_STREAMING)
+    if SUPPORT_WHISPER:
+        r.append(METHOD_VALUE_COHERE)
     return r
 
 
@@ -168,6 +170,7 @@ METHOD_VALUE_GOOGLE_MIX = "google_mix"
 METHOD_VALUE_MOONSHINE = "moonshine"
 METHOD_VALUE_REAZON_SPEECH = "reazon"
 METHOD_VALUE_KODAMA_STREAMING = "kodama"
+METHOD_VALUE_COHERE = "cohere"
 DEFALUT_METHOD_VALUE = __default_method_value()
 ARG_CHOICE_METHOD = __choice_method()
 

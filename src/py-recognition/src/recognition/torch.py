@@ -198,3 +198,45 @@ class TranslateModelTranslateGemma(inf.TranslateModel):
         output = self.__pipe(text=messages, max_new_tokens=200) #type: ignore
         r:str = output[0]["generated_text"][-1]["content"] #type: ignore
         return inf.TranslateResult(r, output)
+
+
+class RecognitionModelCohere(inf.RecognitionModel):
+    """
+    認識モデルのwhisper実装
+    """
+    def __init__(
+        self,
+        language:str,
+        device:str,
+        size:str) -> None:
+
+        model_id = "CohereLabs/cohere-transcribe-2.0"
+        if size == "450M":
+            model_id = "CohereLabs/cohere-transcribe-2.0-nano"
+        self.__processor = transformers.AutoProcessor.from_pretrained(model_id)
+        self.__model = transformers.AutoModelForSpeechSeq2Seq.from_pretrained(model_id, device_map="auto")
+        self.__language = language if language != "" else None
+
+    @property
+    def required_sample_rate(self) -> int | None:
+        return 16000
+
+    def get_verbose(self, verbose:int) -> str | None:
+        return None
+
+    def transcribe(self, audio_data:np.ndarray) -> inf.TranscribeResult:
+        audio = audio_data.astype(np.float16) / float(np.iinfo(np.int16).max)
+        inputs = self.__processor.apply_transcription_request(
+            audio,
+            language=self.__language).to(
+                self.__model.device,
+                dtype=self.__model.dtype)
+        outputs = self.__model.generate(**inputs)
+        str = self.__processor.decode(
+            outputs,
+            skip_special_tokens=True,
+            audio_chunk_index=inputs["audio_chunk_index"])[0]
+        return inf.TranscribeResult(str, None)
+
+    def get_log_info(self) -> str:
+        return ""

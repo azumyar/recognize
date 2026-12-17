@@ -41,6 +41,7 @@ webrtcvad = "*"
 sherpa-onnx = "*"
 sherpa-onnx-bin = "*"
 charset-normalizer = "*"
+triton-windows = "*"
 
 [dev-packages]
 pyinstaller = "==6.20.0"
