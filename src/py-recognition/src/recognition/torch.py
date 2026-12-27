@@ -210,12 +210,36 @@ class RecognitionModelCohere(inf.RecognitionModel):
         device:str,
         size:str) -> None:
 
+        import os
+        import huggingface_hub
+
         model_id = "CohereLabs/cohere-transcribe-2.0"
         if size == "450M":
             model_id = "CohereLabs/cohere-transcribe-2.0-nano"
-        self.__processor = transformers.AutoProcessor.from_pretrained(model_id)
-        self.__model = transformers.AutoModelForSpeechSeq2Seq.from_pretrained(model_id, device_map="auto")
+
+        path = os.path.join(
+            os.environ["HF_HOME"],
+            "__recognize",
+            model_id)
+        if os.path.isdir(path):
+            os.environ["TRANSFORMERS_OFFLINE"] = "1"
+
+        huggingface_hub.snapshot_download(
+            repo_id = model_id,
+            local_dir = path,
+            local_dir_use_symlinks = False,
+            ignore_patterns = ["*.wav"])
+
+        self.__processor = transformers.AutoProcessor.from_pretrained(
+            path,
+            local_files_only=True)
+        self.__model = transformers.AutoModelForSpeechSeq2Seq.from_pretrained(
+            path,
+            device_map="auto",
+            local_files_only=True,
+            trust_remote_code=False)
         self.__language = language if language != "" else None
+
 
     @property
     def required_sample_rate(self) -> int | None:

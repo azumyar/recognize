@@ -266,9 +266,15 @@ def main(
         os.environ[f"{'moonshine_voice'.upper()}_CACHE"] = f"{torch_cache}{os.sep}.cache{os.sep}moonshine_voice"
         os.environ["HF_HOME"] = f"{torch_cache}{os.sep}.cache{os.sep}huggingface"
 
-    if out_illuminate_exe == "":
-        out_illuminate_exe = "" 
-
+    if ilm_enviroment.is_exe:
+        # tritonを動かすためtccにパスを通す
+        os.environ["CC"] = os.path.join(
+            ilm_enviroment.root,
+            "_internal",
+            "triton",
+            "runtime",
+            "tcc",
+            "tcc.exe")
 
     #環境変数が設定されている必要がある
     if huggingface_login is not None and huggingface_login != "":
